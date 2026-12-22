@@ -72,7 +72,7 @@ OSM.initializations.push(function (map) {
       id: "menu-action-show-address",
       icon: "bi-compass",
       text: OSM.i18n.t("javascripts.context.show_address"),
-      callback: () => routeWithLatLon("/search", { zoom: map.getZoom() })
+      callback: () => routeWithLatLon("/search", { zoom: Math.floor(map.getZoom()) })
     },
     {
       id: "menu-action-query-features",

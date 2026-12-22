@@ -203,7 +203,7 @@ OSM = {
     layers = layers.replace("M", "");
 
     const { lat, lng } = OSM.cropLocation(center, zoom);
-    let hash = `#map=${zoom}/${lat}/${lng}`;
+    let hash = `#map=${Math.floor(zoom)}/${lat}/${lng}`;
 
     if (layers) {
       hash += "&layers=" + layers;
@@ -230,7 +230,7 @@ OSM = {
   locationCookie: function (map) {
     const zoom = map.getZoom(),
           { lat, lng } = OSM.cropLocation(map.getCenter(), zoom);
-    return [lng, lat, zoom, map.getLayersCode()].join("|");
+    return [lng, lat, Math.floor(zoom), map.getLayersCode()].join("|");
   },
 
   isDark: function (subject) {

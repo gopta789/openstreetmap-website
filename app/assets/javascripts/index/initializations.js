@@ -13,7 +13,7 @@ OSM.initializations.push(function (map) {
     const bounds = map.getBounds();
     const params = new URLSearchParams({
       query: this.elements.query.value,
-      zoom: map.getZoom(),
+      zoom: Math.floor(map.getZoom()),
       minlon: bounds.getWest(),
       minlat: bounds.getSouth(),
       maxlon: bounds.getEast(),
@@ -26,7 +26,7 @@ OSM.initializations.push(function (map) {
   $(".describe_location").on("click", function (e) {
     e.preventDefault();
     $(".navbar-toggler:not(.collapsed)").trigger("click");
-    const zoom = map.getZoom();
+    const zoom = Math.floor(map.getZoom());
     const { lat, lng } = OSM.cropLocation(map.getCenter(), zoom);
 
     OSM.router.route("/search?" + new URLSearchParams({ lat, lon: lng, zoom }));

@@ -20,6 +20,54 @@ class IndexTest < ApplicationSystemTestCase
     end
   end
 
+  test "does not repeat the world when fully zoomed out" do
+    visit root_path(:anchor => "map=0/0/0")
+
+    within "#map" do
+      assert_selector ".control-button.disabled .bi-dash-lg"
+      click_on "Share"
+      # the sidebar makes the map narrower, so it can be zoomed out a bit more
+      click_on "Zoom Out"
+      assert_selector ".control-button.disabled .bi-dash-lg"
+    end
+
+    # the map shows every longitude exactly once
+    embed_link = find_by_id("embed_link", :visible => :all)
+    west, _, east, = Rack::Utils.parse_query(URI(embed_link[:href]).query)["bbox"].split(",").map(&:to_f)
+    assert_in_delta 360, east - west, 1
+
+    # the URL keeps a whole number zoom level
+    assert_match %r{#map=\d+/}, current_url
+  end
+
+  # Different widths have minimum zooms that round down and up to a whole number
+  [1400, 1536].each do |width|
+    test "zooms between the minimum and the next zoom level in a #{width}px wide window" do
+      window = page.driver.browser.manage.window
+      original_size = window.size
+      window.resize_to(width, 900)
+
+      visit root_path(:anchor => "map=3/20/0")
+      assert_no_selector "#map .control-button.disabled .bi-dash-lg"
+
+      origin = Selenium::WebDriver::WheelActions::ScrollOrigin.element(find_by_id("map").native, 200, -100)
+      page.driver.browser.action.scroll_from(origin, 0, 120).perform
+      assert_selector "#map .control-button.disabled .bi-dash-lg"
+      assert_current_path %r{#map=2/}, :url => true
+
+      # scrolling further doesn't move the map
+      url = current_url
+      page.driver.browser.action.scroll_from(origin, 0, 120).perform
+      sleep 0.5
+      assert_equal url, current_url
+
+      within("#map") { click_on "Zoom In" }
+      assert_current_path %r{#map=3/}, :url => true
+    ensure
+      window.resize_to(original_size.width, original_size.height)
+    end
+  end
+
   test "keeps typed export coordinates when the map finishes moving" do
     visit "/export#map=9/51.25/0.25"
 

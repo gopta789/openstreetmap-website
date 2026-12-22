@@ -24,6 +24,13 @@ $(function () {
     worldCopyJump: true
   });
 
+  // don't zoom out further than one copy of the world filling the map's width
+  function updateMinZoom() {
+    map.setMinZoom(Math.max(0, map.options.crs.zoom(map.getSize().x)));
+  }
+  updateMinZoom();
+  map.on("resize", updateMinZoom);
+
   OSM.loadSidebarContent = function (path) {
     map.setSidebarOverlaid(false);
 

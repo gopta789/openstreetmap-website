@@ -100,6 +100,15 @@ L.OSM.Map = L.Map.extend({
     }
   },
 
+  // The minimum zoom can be fractional, but Leaflet rounds zooms to whole numbers.
+  // Treat the minimum as one of the zoom levels, next to the whole number above it.
+  _limitZoom: function (zoom) {
+    const minZoom = this.getMinZoom();
+    if (zoom <= minZoom) return minZoom;
+    const isOneAboveMin = Math.abs(zoom - minZoom - 1) < 1e-6;
+    return L.Map.prototype._limitZoom.call(this, isOneAboveMin ? Math.ceil(minZoom) : zoom);
+  },
+
   updateLayers: function (layerParam) {
     const oldBaseLayer = this.getMapBaseLayer();
     let newBaseLayer;
@@ -154,7 +163,7 @@ L.OSM.Map = L.Map.extend({
   },
 
   getShortUrl: function (marker) {
-    const zoom = this.getZoom(),
+    const zoom = Math.floor(this.getZoom()),
           latLng = marker && this.hasLayer(marker) ? marker.getLatLng().wrap() : this.getCenter().wrap(),
           char_array = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_~",
           x = Math.round((latLng.lng + 180.0) * ((1 << 30) / 90.0)),
@@ -237,7 +246,7 @@ L.OSM.Map = L.Map.extend({
     }
 
     const { lat, lng } = OSM.cropLocation(latLng, zoom);
-    return `geo:${lat},${lng}?z=${zoom}`;
+    return `geo:${lat},${lng}?z=${Math.floor(zoom)}`;
   },
 
   addObject: function (object, callback) {

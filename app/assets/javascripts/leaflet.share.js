@@ -186,7 +186,7 @@ L.OSM.share = function (options) {
       $("#mapnik_image_layer").text(canDownloadImage ? layer.options.name : "");
       $("#map_format").val(canDownloadImage ? layer.options.layerId : "");
 
-      $("#map_zoom").val(map.getZoom());
+      $("#map_zoom").val(Math.floor(map.getZoom()));
       $("#mapnik_lon").val(map.getCenter().lng);
       $("#mapnik_lat").val(map.getCenter().lat);
       $("#map_width").val(mapWidth);
